@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon %}
+{% block title %}Home{% endblock %}
+{% block heading %}Disaster Lens AI{% endblock %}
+{% block subheading %}Disaster Resource Planning Simulator{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <span class="eyebrow">Emergency response decision support</span>
+  <h2>Plan the fastest route to hospital and decide where ambulances go first.</h2>
+  <p>Disaster Lens AI models 9 disaster areas and one central hospital on a fixed road network.
+     It compares three routing methods (Normal Route, BFS and A*) and uses a Logistic Regression model
+     to predict priority, then a simple explainable rule to share a limited number of ambulances.</p>
+  <div class="hero-actions">
+    <a class="btn btn-primary" href="{{ url_for('routes') }}">Plan a route</a>
+    <a class="btn btn-ghost" href="{{ url_for('ambulances') }}">Allocate ambulances</a>
+  </div>
+</section>
+
+<section class="stats">
+  <div class="stat"><span class="stat-icon">{{ icon('pin') }}</span><div><b>{{ stats.areas }}</b><span>Disaster areas</span></div></div>
+  <div class="stat"><span class="stat-icon">{{ icon('users') }}</span><div><b>{{ '{:,}'.format(stats.population) }}</b><span>People affected</span></div></div>
+  <div class="stat"><span class="stat-icon red">{{ icon('alert') }}</span><div><b>{{ stats.high }}</b><span>High-severity areas</span></div></div>
+  <div class="stat"><span class="stat-icon">{{ icon('road') }}</span><div><b>{{ stats.roads }}</b><span>Roads in network</span></div></div>
+</section>
+
+<h3 class="section-title">Explore the platform</h3>
+<section class="grid-3">
+  <a class="card link-card" href="{{ url_for('weather') }}">{{ icon('cloud') }}<h4>Weather</h4><p>Live temperature, humidity, conditions and rainfall from OpenWeatherMap.</p></a>
+  <a class="card link-card" href="{{ url_for('locations') }}">{{ icon('pin') }}<h4>Disaster Locations</h4><p>Every affected area with its disaster type, population and severity.</p></a>
+  <a class="card link-card" href="{{ url_for('roads') }}">{{ icon('road') }}<h4>Road Network</h4><p>Road connections, distances and traffic, shown as a table and a map.</p></a>
+  <a class="card link-card" href="{{ url_for('routes') }}">{{ icon('route') }}<h4>Route Planning</h4><p>Compare Normal Route, BFS and A* from any area to the hospital.</p></a>
+  <a class="card link-card" href="{{ url_for('ml') }}">{{ icon('cpu') }}<h4>AI Prediction / ML Model</h4><p>Logistic Regression predicts Low, Medium or High priority, with accuracy and a live predictor.</p></a>
+  <a class="card link-card" href="{{ url_for('ambulances') }}">{{ icon('pulse') }}<h4>Ambulance Allocation</h4><p>Priority ranking and a recommended split of {{ default_ambulances }} ambulances (editable).</p></a>
+</section>
+{% endblock %}

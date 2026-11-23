@@ -1,0 +1,53 @@
+{# Small reusable pieces: icons, badges, route chips and the SVG map. #}
+
+{% macro icon(name) -%}
+<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  {% if name == 'home' %}<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+  {% elif name == 'cloud' %}<path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/>
+  {% elif name == 'pin' %}<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
+  {% elif name == 'road' %}<circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="19" r="2"/><path d="M7 6h10M6 8l5 9M18 8l-5 9"/>
+  {% elif name == 'route' %}<polygon points="3 11 22 2 13 21 11 13 3 11"/>
+  {% elif name == 'pulse' %}<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+  {% elif name == 'cpu' %}<rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/>
+  {% elif name == 'alert' %}<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+  {% elif name == 'users' %}<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+  {% endif %}
+</svg>
+{%- endmacro %}
+
+{% macro severity(level) -%}
+<span class="badge sev-{{ level|lower }}"><span class="dot"></span>{{ level }}</span>
+{%- endmacro %}
+
+{% macro priority(level) -%}
+<span class="badge sev-{{ level|lower }}"><span class="dot"></span>{{ level }} priority</span>
+{%- endmacro %}
+
+{% macro traffic(level) -%}
+<span class="badge tr-{{ level|lower }}"><span class="dot"></span>{{ level }}</span>
+{%- endmacro %}
+
+{% macro chips(names) -%}
+<span class="chips">{% for n in names %}<span class="chip{% if loop.last %} chip-end{% endif %}">{{ n }}</span>{% if not loop.last %}<span class="arrow">&rarr;</span>{% endif %}{% endfor %}</span>
+{%- endmacro %}
+
+{% macro network_map(m, interactive=false) -%}
+<svg class="netmap" viewBox="0 0 {{ m.w }} {{ m.h }}" role="img" aria-label="Road network map">
+  {% for e in m.edges %}
+  <line class="edge tr-line-{{ e.traffic|lower }}" x1="{{ e.p1[0] }}" y1="{{ e.p1[1] }}" x2="{{ e.p2[0] }}" y2="{{ e.p2[1] }}"/>
+  {% endfor %}
+  {% for e in m.edges %}
+  <text class="edge-label" x="{{ ((e.p1[0] + e.p2[0]) / 2)|round(1) }}" y="{{ ((e.p1[1] + e.p2[1]) / 2)|round(1) }}" text-anchor="middle" dy="-4">{{ e.distance }} km</text>
+  {% endfor %}
+  {% for r in m.routes %}
+  <polyline class="route-line route-{{ r.key }}" data-route="{{ r.key }}" points="{{ r.points }}"/>
+  {% endfor %}
+  {% for n in m.nodes %}
+  <g class="node node-{{ n.severity|lower }}">
+    <title>{{ n.name }}</title>
+    <circle cx="{{ n.pos[0] }}" cy="{{ n.pos[1] }}" r="{{ 17 if n.id == 'HOSP' else 14 }}"/>
+    <text x="{{ n.pos[0] }}" y="{{ n.pos[1] }}" text-anchor="middle" dy="5">{{ n.label }}</text>
+  </g>
+  {% endfor %}
+</svg>
+{%- endmacro %}

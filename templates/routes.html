@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import traffic, severity, chips, network_map %}
+{% block title %}Route Planning{% endblock %}
+{% block heading %}Route Planning{% endblock %}
+{% block subheading %}Compare Normal Route, BFS and A* to {{ hospital }}{% endblock %}
+
+{% block content %}
+<form class="card form-row" method="get" action="{{ url_for('routes') }}">
+  <label for="area">Starting area</label>
+  <select id="area" name="area">
+    {% for a in areas %}<option value="{{ a.id }}" {{ 'selected' if a.id == area.id }}>{{ a.name }} · {{ a.disaster }} · {{ a.severity }}</option>{% endfor %}
+  </select>
+  <button class="btn btn-primary" type="submit">Compare routes</button>
+</form>
+
+<div class="card table-card">
+  <div class="card-title">From <strong>{{ area.name }}</strong> ({{ area.disaster }}, {{ severity(area.severity) }}) to <strong>{{ hospital }}</strong></div>
+  <div class="table-wrap">
+    <table class="compare">
+      <thead><tr>
+        <th>Method</th><th>Route</th><th class="num">Roads</th><th class="num">Distance (km)</th><th>Traffic on route</th><th class="num">Weighted cost</th><th class="num">Nodes expanded</th>
+      </tr></thead>
+      <tbody>
+        {% for r in results %}
+        <tr class="{{ 'best' if r.is_best }}">
+          <td><strong>{{ r.label }}</strong>{% if r.is_best %}<span class="tag">Lowest cost</span>{% endif %}<div class="muted small">{{ r.note }}</div></td>
+          <td>{{ chips(r.names) }}</td>
+          <td class="num">{{ r.hops }}</td>
+          <td class="num">{{ r.distance }}</td>
+          <td>
+            {% for level in ['Low', 'Medium', 'High'] if r.traffic_count[level] %}
+              <span class="mini">{{ r.traffic_count[level] }}× {{ traffic(level) }}</span>
+            {% endfor %}
+          </td>
+          <td class="num"><strong>{{ r.cost }}</strong></td>
+          <td class="num">{{ r.expanded if r.expanded is not none else '—' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="split">
+  <div class="card">
+    <h3>Route map</h3>
+    <div class="route-toggle" id="route-toggle">
+      {% for r in results %}<button type="button" class="toggle {{ 'on' if r.key == 'astar' }}" data-route="{{ r.key }}"><i class="swatch sw-{{ r.key }}"></i>{{ r.label }}</button>{% endfor %}
+    </div>
+    {{ network_map(graph_map) }}
+  </div>
+  <div class="card">
+    <h3>Road-by-road breakdown</h3>
+    {% for r in results %}
+    <details {{ 'open' if r.key == 'astar' }}>
+      <summary>{{ r.label }} · {{ r.distance }} km · cost {{ r.cost }}</summary>
+      <table class="mini-table">
+        <thead><tr><th>Road</th><th class="num">km</th><th>Traffic</th><th class="num">Cost</th></tr></thead>
+        <tbody>
+          {% for s in r.segments %}
+          <tr><td>{{ s.from }} → {{ s.to }}</td><td class="num">{{ s.distance }}</td><td>{{ traffic(s.traffic) }}</td><td class="num">{{ s.cost }}</td></tr>
+          {% endfor %}
+          <tr class="sum"><td>Total</td><td class="num">{{ r.distance }}</td><td></td><td class="num">{{ r.cost }}</td></tr>
+        </tbody>
+      </table>
+    </details>
+    {% endfor %}
+  </div>
+</div>
+
+<section class="card explain">
+  <h3>How to read this</h3>
+  <ul>
+    <li><strong>Normal Route</strong> is a predefined main-road route that exists in the network.</li>
+    <li><strong>BFS</strong> finds the route with the <em>fewest roads</em>. It ignores kilometres and traffic, so it is not guaranteed to be the shortest or cheapest route.</li>
+    <li><strong>A*</strong> minimises traffic-weighted cost (distance × multiplier: Low 1, Medium 1.5, High 2). Its heuristic is the straight-line distance to the hospital, which never overestimates the real cost, so A* gives the lowest-cost route.</li>
+  </ul>
+</section>
+{% endblock %}

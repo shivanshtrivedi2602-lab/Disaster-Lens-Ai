@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import severity %}
+{% block title %}Disaster Locations{% endblock %}
+{% block heading %}Disaster Locations{% endblock %}
+{% block subheading %}{{ areas|length }} affected areas · all routes lead to {{ hospital }}{% endblock %}
+
+{% block content %}
+<div class="card table-card">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Area</th><th>Disaster type</th><th class="num">Affected population</th><th>Severity</th></tr></thead>
+      <tbody>
+        {% for a in areas %}
+        <tr>
+          <td><strong>{{ a.name }}</strong></td>
+          <td>{{ a.disaster }}</td>
+          <td class="num">{{ '{:,}'.format(a.population) }}</td>
+          <td>{{ severity(a.severity) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot><tr><td colspan="2">Total</td><td class="num">{{ '{:,}'.format(areas|sum(attribute='population')) }}</td><td></td></tr></tfoot>
+    </table>
+  </div>
+</div>
+<p class="muted note">Destination for every route: <strong>{{ hospital }}</strong>.</p>
+{% endblock %}

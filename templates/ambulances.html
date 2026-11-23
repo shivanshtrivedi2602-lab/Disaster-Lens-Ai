@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import severity, priority %}
+{% block title %}Ambulance Allocation{% endblock %}
+{% block heading %}Ambulance Allocation{% endblock %}
+{% block subheading %}ML-predicted priority → explainable ambulance recommendation{% endblock %}
+
+{% block content %}
+<form class="card form-row" method="get" action="{{ url_for('ambulances') }}">
+  <label for="total">Available ambulances</label>
+  <input id="total" name="total" type="number" min="1" max="{{ max_amb }}" step="1" value="{{ total }}" required>
+  <button class="btn btn-primary" type="submit">Recommend allocation</button>
+</form>
+
+{% if error %}<div class="alert alert-error">{{ error }} Showing the default of {{ total }}.</div>{% endif %}
+{% if not ml_ok %}<div class="alert alert-error"><strong>ML model unavailable.</strong> Falling back to disaster severity for priority. Run <code>python ml_model.py</code> to fix.</div>{% endif %}
+
+<div class="stats stats-3">
+  <div class="stat"><div><b>{{ total }}</b><span>Ambulances available</span></div></div>
+  <div class="stat"><div><b>{{ allocated }}</b><span>Recommended in total</span></div></div>
+  <div class="stat"><div><b>{{ rows[0].area.name }}</b><span>Highest priority score</span></div></div>
+</div>
+
+<div class="card table-card">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr class="group-head"><th colspan="3"></th><th colspan="1">Step 1 · ML model</th><th colspan="3">Step 2 · Allocation rule</th><th></th></tr>
+        <tr><th>Rank</th><th>Area</th><th class="num">Population</th><th>Predicted priority</th><th class="num">Priority score</th><th class="num">Ambulances</th><th>Share</th><th>Explanation</th></tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <td>{{ r.rank }}</td>
+          <td><strong>{{ r.area.name }}</strong><div class="muted small">{{ r.area.disaster }} · severity {{ r.area.severity }}</div></td>
+          <td class="num">{{ '{:,}'.format(r.area.population) }}</td>
+          <td>{{ priority(r.priority) }}{% if r.ml %}<div class="muted small">{{ '%.0f'|format(r.ml.confidence * 100) }}% confidence</div>{% endif %}</td>
+          <td class="num">{{ '%g'|format(r.score) }}</td>
+          <td class="num"><span class="amb">{{ r.ambulances }}</span></td>
+          <td class="num">{{ '%.1f'|format(r.share_pct) }}%</td>
+          <td class="small why">{{ r.why }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot><tr><td colspan="5">Total</td><td class="num">{{ allocated }}</td><td colspan="2"></td></tr></tfoot>
+    </table>
+  </div>
+</div>
+
+<section class="card explain">
+  <h3>Prediction vs. recommendation</h3>
+  <ul>
+    <li><strong>Step 1, ML prediction:</strong> the Logistic Regression model reads each area's population, severity, rainfall, temperature and humidity and predicts Low, Medium or High priority. This is only a prediction.</li>
+    <li><strong>Step 2, allocation rule:</strong> priority score = predicted-priority weight (Low 1, Medium 2, High 3) × population in thousands. Each area gets a share of the ambulances equal to its share of the total score.</li>
+    <li>If there are at least 9 ambulances, every area gets at least 1. Largest-remainder rounding keeps the total exactly at or below the number available.</li>
+    <li>The model is trained on synthetic data. This is an academic demonstration, not a real emergency-response tool.</li>
+  </ul>
+</section>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Weather{% endblock %}
+{% block heading %}Weather{% endblock %}
+{% block subheading %}Current conditions from OpenWeatherMap{% endblock %}
+
+{% block content %}
+<form class="card form-row" method="get" action="{{ url_for('weather') }}">
+  <label for="city">City</label>
+  <input id="city" name="city" type="text" value="{{ city }}" placeholder="e.g. Delhi" required>
+  <button class="btn btn-primary" type="submit">Get weather</button>
+</form>
+
+{% if result.ok %}
+<section class="card">
+  <div class="weather-head">
+    <div>
+      <h3>{{ result.city }}{% if result.country %}, {{ result.country }}{% endif %}</h3>
+      <p class="muted">{{ result.description }}</p>
+    </div>
+    <span class="pill">{{ result.condition }}</span>
+  </div>
+  <div class="stats stats-4">
+    <div class="stat"><div><b>{{ result.temperature|round(1) }}°C</b><span>Temperature{% if result.feels_like is not none %} (feels {{ result.feels_like|round(1) }}°C){% endif %}</span></div></div>
+    <div class="stat"><div><b>{{ result.humidity }}%</b><span>Humidity</span></div></div>
+    <div class="stat"><div><b>{{ result.condition }}</b><span>Condition</span></div></div>
+    <div class="stat"><div>
+      {% if result.rainfall is not none %}<b>{{ result.rainfall }} mm</b><span>Rainfall ({{ result.rain_period }})</span>
+      {% else %}<b>Not reported</b><span>Rainfall (no rain data from API)</span>{% endif %}
+    </div></div>
+  </div>
+</section>
+{% else %}
+<section class="alert alert-error">
+  <strong>Weather unavailable.</strong> {{ result.error }}
+  <div class="muted">The rest of the website is not affected.</div>
+</section>
+{% endif %}
+{% endblock %}

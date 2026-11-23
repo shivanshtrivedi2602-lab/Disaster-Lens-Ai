@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import traffic, network_map %}
+{% block title %}Road Network{% endblock %}
+{% block heading %}Road Network{% endblock %}
+{% block subheading %}{{ rows|length }} two-way roads · {{ total_km }} km in total{% endblock %}
+
+{% block content %}
+<div class="split">
+  <div class="card table-card">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>From</th><th>To</th><th class="num">Distance (km)</th><th>Traffic</th><th class="num">Weighted cost</th></tr></thead>
+        <tbody>
+          {% for r in rows %}
+          <tr><td>{{ r.a }}</td><td>{{ r.b }}</td><td class="num">{{ r.distance }}</td><td>{{ traffic(r.traffic) }}</td><td class="num">{{ r.cost }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Network map</h3>
+    {{ network_map(graph_map) }}
+    <div class="legend">
+      <span><i class="lg tr-line-low"></i>Low traffic</span>
+      <span><i class="lg tr-line-medium"></i>Medium</span>
+      <span><i class="lg tr-line-high"></i>High</span>
+      <span><i class="lg-dot hosp"></i>Hospital</span>
+    </div>
+  </div>
+</div>
+<p class="muted note">Weighted cost = distance × traffic multiplier (Low 1, Medium 1.5, High 2). Map positions are schematic.</p>
+{% endblock %}
